@@ -24,7 +24,7 @@ export async function envoyerLien(_prev: EtatLogin, form: FormData): Promise<Eta
       return { ok: false, message: `Envoi impossible : ${error.message}` };
     }
   }
-  return { ok: true, message: `Si ${email} a un accès, un e-mail vient de lui être envoyé avec un code de connexion.`, email, etape: 'code' };
+  return { ok: true, message: `Si ${email} a un accès, un e-mail de connexion vient de lui être envoyé.`, email, etape: 'code' };
 }
 
 /** Connexion avec le code reçu par e-mail (insensible aux antivirus qui ouvrent les liens). */

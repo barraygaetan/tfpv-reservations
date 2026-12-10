@@ -22,23 +22,23 @@ function Formulaire() {
       )}
       {!etapeCode ? (
         <>
-          <p className="muted">Espace Transit Fruits. Saisissez votre e-mail : vous recevrez un code de connexion.</p>
+          <p className="muted">Espace Transit Fruits. Saisissez votre e-mail : vous recevrez un e-mail de connexion.</p>
           <form action={(f) => { setRetour(false); envoyer(f); }} className="col" style={{ gap: 10 }}>
             <label htmlFor="email">E-mail</label>
             <input id="email" name="email" type="email" className="fld" required autoComplete="email" defaultValue={email} placeholder="prenom.nom@…" />
-            <button className="btn primaire" disabled={envoi}>{envoi ? 'Envoi…' : 'Recevoir le code de connexion'}</button>
+            <button className="btn primaire" disabled={envoi}>{envoi ? 'Envoi…' : 'Recevoir l'e-mail de connexion'}</button>
           </form>
         </>
       ) : (
         <>
-          <p className="muted">Saisissez le code à 6 chiffres reçu à <b>{email}</b>, ou cliquez sur le lien de l'e-mail.</p>
+          <p className="muted">Ouvrez l'e-mail reçu à <b>{email}</b> dans ce même navigateur et cliquez sur le lien, ou saisissez ici le code s'il en contient un.</p>
           <form action={verifier} className="col" style={{ gap: 10 }}>
             <input type="hidden" name="email" value={email} />
             <label htmlFor="code">Code reçu par e-mail</label>
             <input id="code" name="code" className="fld" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} autoFocus placeholder="123456" style={{ fontSize: 22, letterSpacing: 6, textAlign: 'center' }} />
             <button className="btn primaire" disabled={verif}>{verif ? 'Vérification…' : 'Se connecter'}</button>
           </form>
-          <button className="btn" style={{ marginTop: 8 }} onClick={() => setRetour(true)}>Changer d'e-mail / renvoyer un code</button>
+          <button className="btn" style={{ marginTop: 8 }} onClick={() => setRetour(true)}>Changer d'e-mail / renvoyer un e-mail</button>
         </>
       )}
       {etat && <p className={etat.ok ? 'msg' : 'msg err'}>{etat.message}</p>}
