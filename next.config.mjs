@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   serverExternalPackages: ['pg', 'exceljs'],
+  outputFileTracingIncludes: { '/api/setup/import': ['./data/donnees_initiales.json'] },
   async headers() {
     return [{
       source: '/:path*',

@@ -1,5 +1,5 @@
 import 'server-only';
-import { Pool, type QueryResultRow } from 'pg';
+import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 
 // Un seul pool par instance serveur. Sur Vercel, utiliser l'URL du « Transaction pooler » Supabase (port 6543).
 const globalForPg = globalThis as unknown as { pgPool?: Pool };
@@ -32,4 +32,20 @@ export async function callJson<T = Record<string, unknown>>(fn: string, args: un
   const placeholders = args.map((_, i) => `$${i + 1}`).join(', ');
   const row = await one<{ r: T }>(`select ${fn}(${placeholders}) as r`, args);
   return row!.r;
+}
+
+/** Exécute fn dans une transaction (commit si tout passe, rollback sinon). */
+export async function transaction<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
+  const c = await pool().connect();
+  try {
+    await c.query('begin');
+    const r = await fn(c);
+    await c.query('commit');
+    return r;
+  } catch (e) {
+    await c.query('rollback');
+    throw e;
+  } finally {
+    c.release();
+  }
 }
