@@ -26,7 +26,7 @@ function Formulaire() {
           <form action={(f) => { setRetour(false); envoyer(f); }} className="col" style={{ gap: 10 }}>
             <label htmlFor="email">E-mail</label>
             <input id="email" name="email" type="email" className="fld" required autoComplete="email" defaultValue={email} placeholder="prenom.nom@…" />
-            <button className="btn primaire" disabled={envoi}>{envoi ? 'Envoi…' : 'Recevoir l'e-mail de connexion'}</button>
+            <button className="btn primaire" disabled={envoi}>{envoi ? 'Envoi…' : 'Recevoir l’e-mail de connexion'}</button>
           </form>
         </>
       ) : (
