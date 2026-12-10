@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.local
+*.xlsx
+supabase/seed.sql
+.vercel
+next-env.d.ts
+tsconfig.tsbuildinfo
