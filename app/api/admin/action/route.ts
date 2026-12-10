@@ -129,7 +129,7 @@ export async function POST(req: Request) {
         if (!cible) return json({ ok: false, message: 'Utilisateur introuvable.' });
         if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return json({ ok: false, message: 'Envoi d\'e-mails non configuré.' });
         const sb = supabaseAdmin();
-        const { error } = await sb.auth.admin.inviteUserByEmail(cible.email, { redirectTo: `${site}/auth/callback` });
+        const { error } = await sb.auth.admin.inviteUserByEmail(cible.email, { redirectTo: `${site}/auth/confirm` });
         if (error && !/already been registered/i.test(error.message)) return json({ ok: false, message: `Invitation non envoyée : ${error.message}` });
         if (error) {
           const { error: e2 } = await sb.auth.signInWithOtp({ email: cible.email, options: { emailRedirectTo: `${site}/auth/callback`, shouldCreateUser: false } });
