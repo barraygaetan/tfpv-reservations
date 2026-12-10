@@ -1,0 +1,11 @@
+-- Rôle de connexion dédié à l'application (créé en production le 10/12/2026, mot de passe hors dépôt).
+-- À exécuter avec un mot de passe choisi, puis DATABASE_URL =
+-- postgresql://tfpv_app.<ref projet>:<mot de passe>@aws-1-eu-west-1.pooler.supabase.com:6543/postgres
+-- create role tfpv_app login bypassrls password '<mot de passe>';
+-- grant usage on schema public to tfpv_app;
+-- grant select, insert, update, delete on all tables in schema public to tfpv_app;
+-- grant usage, select on all sequences in schema public to tfpv_app;
+-- grant execute on all functions in schema public to tfpv_app;
+-- alter default privileges in schema public grant select, insert, update, delete on tables to tfpv_app;
+-- alter default privileges in schema public grant usage, select on sequences to tfpv_app;
+-- alter default privileges in schema public grant execute on functions to tfpv_app;
