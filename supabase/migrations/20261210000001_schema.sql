@@ -3,8 +3,6 @@
 -- l'application lit et écrit uniquement côté serveur, avec la clé service_role,
 -- après avoir vérifié le profil de l'utilisateur ou le jeton de la mûrisserie.
 
-create extension if not exists pgcrypto;
-
 -- ---------------------------------------------------------------- paramètres
 create table parametres (
   id            smallint primary key default 1 check (id = 1),
@@ -40,7 +38,7 @@ create table destinataires (
   id       serial primary key,
   nom      text not null unique,
   slug     text not null unique,
-  jeton    text not null unique default encode(gen_random_bytes(18), 'hex'),
+  jeton    text not null unique default replace(gen_random_uuid()::text, '-', ''),
   actif    boolean not null default true,
   cree_le  timestamptz not null default now()
 );

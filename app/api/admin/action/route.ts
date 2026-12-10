@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       }
       case 'renouveler_lien': {
         const id = entier(b.id);
-        const r = await one<{ nom: string }>(`update destinataires set jeton = encode(gen_random_bytes(18), 'hex') where id = $1 returning nom`, [id]);
+        const r = await one<{ nom: string }>(`update destinataires set jeton = replace(gen_random_uuid()::text, '-', '') where id = $1 returning nom`, [id]);
         if (!r) return json({ ok: false, message: 'Destinataire introuvable.' });
         await query(`select journaliser($1, 'lien_renouvele', $2)`, [acteur, JSON.stringify({ nom: r.nom })]);
         return json({ ok: true, message: `Nouveau lien créé pour ${r.nom} : l'ancien ne fonctionne plus.` });
