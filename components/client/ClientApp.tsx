@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CreneauOuvert, EtatJour, LigneOrdre, LigneSaisie, Verification } from '@/lib/types';
-import { creneauCourt, heureLimite, jourCourt, jourLong, creneauLabel, plural } from '@/lib/format';
+import { creneauCourt, heureLimite, jourCourt, jourLong, jourMois, creneauLabel, plural } from '@/lib/format';
+import Entete, { Icone, Filigrane, initiales } from '@/components/Entete';
 
 interface Donnees { navires: { id: number; nom: string }[]; creneaux: CreneauOuvert[]; lignes: LigneOrdre[]; etats: Record<string, EtatJour>; cutoff: string }
 interface DispoRow { cip: number; libelle: string; a_quai: number; reserve: number; disponible: number; arrivees: { jour: string; creneau: string; quantite: number }[] }
@@ -113,7 +114,7 @@ export default function ClientApp({ jeton, nom }: { jeton: string; nom: string }
     charger();
   }
 
-  if (erreur) return <main className="login"><div className="card"><h1 className="titre">{erreur}</h1></div></main>;
+  if (erreur) return <main className="login"><Filigrane /><div className="card"><h1 className="titre">{erreur}</h1></div></main>;
   if (!d) return <main className="login"><p className="muted">Chargement…</p></main>;
 
   const prochain = d.creneaux[0];
@@ -124,30 +125,37 @@ export default function ClientApp({ jeton, nom }: { jeton: string; nom: string }
 
   return (
     <>
-      <header className="entete">
-        <div className="in">
-          <div className="haut">
-            <div className="col" style={{ gap: 2 }}>
-              <span className="kicker">Transit Fruits Port-Vendres</span>
-              <h1>Réservation {nom.toUpperCase()}</h1>
-            </div>
-            {prochain && <span className="pill jaune" style={{ fontSize: 13, padding: '7px 12px' }}>Prochaine clôture : {heureLimite(prochain.limite)} pour les créneaux du {jourCourt(prochain.jour)}</span>}
-          </div>
-          <div role="tablist" aria-label="Sections" className="onglets">
-            {(Object.keys(ongletLabel) as Onglet[]).map((o) => (
-              <button key={o} role="tab" aria-selected={onglet === o} className="onglet" onClick={() => setOnglet(o)}>{ongletLabel[o]}</button>
-            ))}
-          </div>
-        </div>
-      </header>
+      <Entete
+        surtitre="Transit Fruits · Port-Vendres"
+        titre={`Réservation ${nom.toUpperCase()}`}
+        intro="Consultez les palettes disponibles par navire, composez vos camions et suivez vos ordres de chargement jusqu'au cut-off."
+        onglets={(Object.keys(ongletLabel) as Onglet[]).map((o) => [o, ongletLabel[o]] as [Onglet, string])}
+        actif={onglet}
+        choisir={setOnglet}
+        droite={<>
+          {prochain && <span className="cutoff">{Icone.horloge}Créneaux du {jourCourt(prochain.jour)} : clôture {heureLimite(prochain.limite)}</span>}
+          <span className="qui"><span className="avatar" aria-hidden="true">{initiales(nom)}</span><span className="role">Responsable de site</span></span>
+        </>}
+      />
 
       <main className="page">
-        {onglet === 'dispos' && (
+        {onglet === 'dispos' && (<>
+          <div role="group" aria-label="Navire" className="navires">
+            {d.navires.map((n) => (
+              <button key={n.id} type="button" className="carte-navire" aria-pressed={dNav === n.id} onClick={() => setDNav(n.id)}>
+                <span className="medaillon">{Icone.bateau}</span>
+                <span className="col" style={{ gap: 3 }}>
+                  <span className="nom">{n.nom}</span>
+                  <span className="meta">{dNav === n.id ? (dRows === null ? 'Chargement…' : `${totalDispo} pal. disponibles au créneau`) : 'Voir les disponibilités'}</span>
+                </span>
+              </button>
+            ))}
+          </div>
           <section className="card">
             <div className="entre">
               <div className="col" style={{ gap: 4 }}>
                 <h2>Disponibilités</h2>
-                <p className="muted">Palettes disponibles au créneau choisi : tout ce qui est à quai jusqu'à ce créneau, moins ce qui est déjà réservé par tous les sites.</p>
+                <p className="muted">Tout ce qui est à quai jusqu'au créneau choisi, moins ce qui est déjà réservé par l'ensemble des sites.</p>
               </div>
               <div className="row">
                 <div className="col">
@@ -162,47 +170,43 @@ export default function ClientApp({ jeton, nom }: { jeton: string; nom: string }
                 </div>
               </div>
             </div>
-            <div role="group" aria-label="Navire" className="row">
-              {d.navires.map((n) => <button key={n.id} className="choix" aria-pressed={dNav === n.id} onClick={() => setDNav(n.id)}>{n.nom}</button>)}
-            </div>
-            <span className="muted">{dRows === null ? 'Chargement…' : `${plural(lignesDispo.length, 'référence')} · ${totalDispo} palettes disponibles`}</span>
+            <span className="compteur">{dRows === null ? 'Chargement…' : `${plural(lignesDispo.length, 'référence')} · ${totalDispo} palettes disponibles`}</span>
             <div className="tableau haut">
               <table style={{ minWidth: 860 }}>
                 <thead><tr><th>CIP</th><th>Désignation GTIN</th><th className="num">À quai (cumul)</th><th className="num">Réservé</th><th>Disponible</th><th>Arrivées à venir</th></tr></thead>
                 <tbody>
                   {lignesDispo.map((r) => (
                     <tr key={r.cip}>
-                      <td style={{ fontWeight: 700 }}>{r.cip}</td><td>{r.libelle}</td><td className="num">{r.a_quai}</td><td className="num">{r.reserve || '—'}</td>
+                      <td style={{ fontWeight: 700 }}>{r.cip}</td><td style={{ color: 'var(--text)' }}>{r.libelle}</td><td className="num">{r.a_quai}</td><td className="num">{r.reserve || '—'}</td>
                       <td><span className={`pill ${r.disponible > 0 ? 'ok' : 'neutre'}`}>{r.disponible} pal.</span></td>
-                      <td style={{ color: 'var(--muted)' }}>{r.arrivees.map((a) => `+${a.quantite} ${jourCourt(a.jour)} ${a.creneau}`).join(', ') || '—'}</td>
+                      <td style={{ color: 'var(--muted)', fontSize: 12 }}>{r.arrivees.map((a) => `+${a.quantite} ${jourCourt(a.jour)} ${a.creneau}`).join(', ') || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           </section>
-        )}
+        </>)}
 
         {onglet === 'ordres' && (
           <section className="card accent">
             <div className="entre" style={{ alignItems: 'center' }}>
-              <h2>{comp.id ? `Modifier le camion ${comp.reference}` : 'Composer un camion'}</h2>
+              <div className="row" style={{ alignItems: 'center' }}>
+                <span className="medaillon tint" aria-hidden="true">{Icone.camion}</span>
+                <h2>{comp.id ? `Modifier le camion ${comp.reference}` : 'Composer un camion'}</h2>
+              </div>
               {comp.id && <button className="btn gris" onClick={() => { setComp({ id: null, reference: '', rang: comp.rang, lignes: [ligneVide(premierNav)] }); setMsg(null); }}>Abandonner la modification</button>}
             </div>
             <div className="row" style={{ gap: 16 }}>
               <div className="col" style={{ flex: '1 1 220px' }}>
                 <label htmlFor="o-ref">Référence de chargement</label>
-                <input id="o-ref" className="fld" maxLength={60} value={comp.reference} onChange={(e) => { setMsg(null); setComp({ ...comp, reference: e.target.value }); }} />
+                <input id="o-ref" className="fld" maxLength={60} placeholder="ex. PERPV 50 06" value={comp.reference} onChange={(e) => { setMsg(null); setComp({ ...comp, reference: e.target.value }); }} />
               </div>
               <div className="col" style={{ flex: '1 1 220px' }}>
                 <label htmlFor="o-cren">Créneau de disponibilité</label>
                 <select id="o-cren" className="fld" value={comp.rang} onChange={(e) => { setMsg(null); setComp({ ...comp, rang: e.target.value }); }}>
                   {d.creneaux.map((c) => <option key={c.rang} value={c.rang}>{creneauCourt(c.jour, c.creneau)} — clôture {heureLimite(c.limite)}</option>)}
                 </select>
-              </div>
-              <div className="col" style={{ flex: '1 1 160px', alignItems: 'flex-end', gap: 2 }}>
-                <span className="muted">Total du camion</span>
-                <span className="chiffre" style={{ fontSize: 30 }}>{total} pal.</span>
               </div>
             </div>
             <div className="tableau">
@@ -231,11 +235,11 @@ export default function ClientApp({ jeton, nom }: { jeton: string; nom: string }
                         <td style={{ width: 260 }}>
                           <div className="col" style={{ gap: 3, alignItems: 'flex-start' }}>
                             <span className={`pill ${pill.c}`}>{pill.t}</span>
-                            {v?.message && v.type !== 'quantite' && <span style={{ fontSize: 12, color: '#7A2E10' }}>{v.message}</span>}
+                            {v?.message && v.type !== 'quantite' && <span style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--danger)' }}>{v.message}</span>}
                           </div>
                         </td>
                         <td style={{ width: 48, textAlign: 'right' }}>
-                          <button aria-label="Supprimer la ligne" onClick={() => setComp({ ...comp, lignes: comp.lignes.filter((_, k) => k !== i) })} style={{ width: 40, height: 40, borderRadius: 9, border: '1px solid var(--champ)', background: '#fff', color: 'var(--rouge)', fontSize: 18 }}>×</button>
+                          <button type="button" className="rond" aria-label="Supprimer la ligne" onClick={() => setComp({ ...comp, lignes: comp.lignes.filter((_, k) => k !== i) })}>{Icone.croix}</button>
                         </td>
                       </tr>
                     );
@@ -243,11 +247,17 @@ export default function ClientApp({ jeton, nom }: { jeton: string; nom: string }
                 </tbody>
               </table>
             </div>
-            <div className="entre" style={{ alignItems: 'center' }}>
-              <button className="btn" style={{ borderStyle: 'dashed' }} onClick={() => setComp({ ...comp, lignes: [...comp.lignes, ligneVide(comp.lignes[comp.lignes.length - 1]?.navire_id || premierNav)] })}>+ Ajouter une ligne</button>
-              <div className="row" style={{ alignItems: 'center' }}>
+            <div>
+              <button type="button" className="btn ajout" onClick={() => setComp({ ...comp, lignes: [...comp.lignes, ligneVide(comp.lignes[comp.lignes.length - 1]?.navire_id || premierNav)] })}>+ Ajouter une ligne</button>
+            </div>
+            <div className="total-bar">
+              <div className="row" style={{ alignItems: 'baseline' }}>
+                <span className="lib">Total du camion</span>
+                <span className="val">{total} pal.</span>
+              </div>
+              <div className="row" style={{ alignItems: 'center', gap: 14 }}>
                 {msg && <span className={msg.ok ? 'msg' : 'msg err'}>{msg.texte}</span>}
-                <button className="btn jaune" disabled={!peutEnregistrer} onClick={enregistrer}>{envoi ? 'Enregistrement…' : comp.id ? 'Enregistrer les modifications' : 'Enregistrer le camion'}</button>
+                <button type="button" className="btn jaune" disabled={!peutEnregistrer} onClick={enregistrer}>{envoi ? 'Enregistrement…' : comp.id ? 'Enregistrer les modifications' : 'Enregistrer le camion'}</button>
               </div>
             </div>
           </section>
@@ -256,38 +266,43 @@ export default function ClientApp({ jeton, nom }: { jeton: string; nom: string }
         {onglet === 'recap' && (
           <section className="col" style={{ gap: 16 }}>
             <div className="entre" style={{ alignItems: 'baseline' }}>
-              <h2 style={{ margin: 0, fontSize: 20 }}>Récapitulatif des ordres de chargement</h2>
-              <span className="muted" style={{ fontSize: 14 }}>{plural(ordres.length, 'camion')} · {ordres.reduce((a, o) => a + o.lignes.reduce((b, l) => b + l.quantite, 0), 0)} palettes</span>
+              <h2 className="section-titre">Récapitulatif des ordres de chargement</h2>
+              <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{plural(ordres.length, 'camion')} · {ordres.reduce((a, o) => a + o.lignes.reduce((b, l) => b + l.quantite, 0), 0)} palettes</span>
             </div>
             {recapMsg && <p className={recapMsg.ok ? 'msg' : 'msg err'}>{recapMsg.texte}</p>}
-            {!groupes.length && <p className="muted" style={{ fontSize: 14 }}>Aucun camion réservé pour l'instant.</p>}
+            {!groupes.length && <div className="vide"><Filigrane largeur={300} /><p style={{ position: 'relative', margin: 0, fontSize: 14 }}>Aucun camion réservé pour l'instant. Composez votre premier camion dans l'onglet « Ordres de chargement ».</p></div>}
             {groupes.map(([rg, os]) => {
               const etat = d.etats[os[0].jour];
+              const dm = jourMois(os[0].jour);
               return (
-                <div key={rg} className="groupe" style={{ background: '#fff' }}>
+                <div key={rg} className="jour">
+                <div className="medaillon date" aria-hidden="true"><span className="j">{dm.j}</span><span className="m">{dm.m}</span></div>
+                <div className="groupe">
                   <div className="tete">
                     <div className="row" style={{ alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 15, fontWeight: 700 }}>{jourLong(os[0].jour)} — {creneauLabel(os[0].creneau)}</span>
+                      <span className="lib">{jourLong(os[0].jour)}</span>
+                      <span className="pill neutre">{creneauLabel(os[0].creneau)}</span>
                       <span className={`pill ${etat?.passe ? 'neutre' : etat?.verrouille ? 'err' : 'ok'}`}>{etat?.passe ? 'Passé' : etat?.verrouille ? 'Clos' : `Modifiable jusqu'au ${heureLimite(etat?.limite ?? '')}`}</span>
                     </div>
-                    <span style={{ fontSize: 13, color: 'var(--texte2)' }}>{plural(os.length, 'camion')} · {os.reduce((a, o) => a + o.lignes.reduce((b, l) => b + l.quantite, 0), 0)} pal.</span>
+                    <span style={{ fontSize: 13, color: 'var(--muted)' }}>{plural(os.length, 'camion')} · {os.reduce((a, o) => a + o.lignes.reduce((b, l) => b + l.quantite, 0), 0)} pal.</span>
                   </div>
                   {os.map((o) => {
                     const cips = new Set(o.lignes.map((l) => l.cip)).size, navs = new Set(o.lignes.map((l) => l.navire_id)).size;
                     const libre = etat && !etat.verrouille;
                     return (
                       <div key={o.id} className="camion">
-                        <div className="id"><span style={{ fontSize: 15, fontWeight: 700 }}>{o.reference}</span><span className="muted">{cips === 1 && navs === 1 ? 'Complet · 1 GTIN' : cips > 1 ? `Mixte · ${cips} GTIN` : `Mixte · ${navs} navires`}</span></div>
+                        <div className="id"><span style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>{o.reference}</span><span className="muted">{cips === 1 && navs === 1 ? 'Complet · 1 GTIN' : cips > 1 ? `Mixte · ${cips} GTIN` : `Mixte · ${navs} navires`}</span></div>
                         <div className="lignes">
-                          {o.lignes.map((l) => <div key={l.ligne_id} className="ligne"><span><span style={{ color: 'var(--muted)' }}>{l.navire}</span> · <strong>{l.cip}</strong> · {l.libelle}</span><span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{l.quantite} pal.</span></div>)}
+                          {o.lignes.map((l) => <div key={l.ligne_id} className="ligne"><span><span style={{ color: 'var(--muted-min)' }}>{l.navire}</span> · <strong style={{ color: 'var(--ink)' }}>{l.cip}</strong> · {l.libelle}</span><span style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--ink)' }}>{l.quantite} pal.</span></div>)}
                         </div>
                         <div className="actions">
-                          <span className="chiffre" style={{ fontSize: 18, minWidth: 64, textAlign: 'right' }}>{o.lignes.reduce((a, l) => a + l.quantite, 0)} pal.</span>
+                          <span className="chiffre" style={{ fontSize: 18, minWidth: 68, textAlign: 'right' }}>{o.lignes.reduce((a, l) => a + l.quantite, 0)} pal.</span>
                           {libre && <><button className="pastille" onClick={() => modifier(o)}>Modifier</button><button className="pastille rouge" onClick={() => annuler(o)}>Annuler</button></>}
                         </div>
                       </div>
                     );
                   })}
+                </div>
                 </div>
               );
             })}

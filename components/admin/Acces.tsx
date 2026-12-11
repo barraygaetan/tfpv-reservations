@@ -66,7 +66,7 @@ export default function Acces({ d, action }: Ctx) {
                   </td>
                   <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                     <button className="btn" style={{ minHeight: 34, fontSize: 13 }} onClick={() => faire({ action: 'inviter_utilisateur', id: u.id })}>Envoyer l'invitation</button>
-                    {u.id !== d.moi.id && <button className="btn" style={{ minHeight: 34, fontSize: 13, marginLeft: 6, borderColor: '#E3B8A6', background: 'var(--rouge-fond)', color: 'var(--rouge)' }} onClick={() => window.confirm(`Retirer l'accès de ${u.nom} ?`) && faire({ action: 'retirer_utilisateur', id: u.id })}>Retirer</button>}
+                    {u.id !== d.moi.id && <button className="btn" style={{ minHeight: 34, marginLeft: 6, borderColor: 'var(--line)', color: 'var(--danger)' }} onClick={() => window.confirm(`Retirer l'accès de ${u.nom} ?`) && faire({ action: 'retirer_utilisateur', id: u.id })}>Retirer</button>}
                   </td>
                 </tr>
               ))}

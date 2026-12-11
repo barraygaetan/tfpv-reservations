@@ -103,7 +103,7 @@ export default function Kpi({ d }: Ctx) {
       <div className="row" style={{ gap: 8 }}>
         {PRESETS.map((p) => <button key={p.id} className="choix" aria-pressed={preset === p.id} onClick={() => { setPreset(p.id); setCfg(p.config); }}>{p.label}</button>)}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, padding: 14, background: '#F4F6F2', borderRadius: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, padding: 14, background: 'var(--ground)', borderRadius: 12 }}>
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="col">
             <label htmlFor={`k-l${i}`}>Lignes · niveau {i + 1}</label>

@@ -2,6 +2,7 @@
 import { useActionState, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { Filigrane, Logo } from '@/components/Entete';
 import { envoyerLien, verifierCode, connexionDev, type EtatLogin } from './actions';
 
 function Formulaire() {
@@ -14,8 +15,9 @@ function Formulaire() {
   const email = etat?.email ?? '';
   const etapeCode = !retour && etat?.etape === 'code';
   return (
-    <div className="card" style={{ maxWidth: 420, width: '100%' }}>
-      <span className="kicker" style={{ color: '#5B6660' }}>Transit Fruits Port-Vendres</span>
+    <div className="card" style={{ maxWidth: 440, width: '100%' }}>
+      <Logo className="logo" />
+      <span className="eyebrow">Transit Fruits · Port-Vendres</span>
       <h1 className="titre">Réservations des ordres de chargement</h1>
       {params.get('erreur') === 'lien' && !etat && (
         <p className="msg err">Ce lien de connexion a déjà servi ou a expiré. Demandez un nouveau code ci-dessous.</p>
@@ -38,11 +40,11 @@ function Formulaire() {
             <input id="code" name="code" className="fld" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} autoFocus placeholder="123456" style={{ fontSize: 22, letterSpacing: 6, textAlign: 'center' }} />
             <button className="btn primaire" disabled={verif}>{verif ? 'Vérification…' : 'Se connecter'}</button>
           </form>
-          <button className="btn" style={{ marginTop: 8 }} onClick={() => setRetour(true)}>Changer d'e-mail / renvoyer un e-mail</button>
+          <button className="btn gris" style={{ marginTop: 8 }} onClick={() => setRetour(true)}>Changer d'e-mail / renvoyer un e-mail</button>
         </>
       )}
       {etat && <p className={etat.ok ? 'msg' : 'msg err'}>{etat.message}</p>}
-      {dev && <form action={connexionDev}><button className="btn">Connexion de développement</button></form>}
+      {dev && <form action={connexionDev}><button className="btn gris">Connexion de développement</button></form>}
       <p className="muted" style={{ fontSize: 12 }}>Mûrisseries : utilisez le lien de réservation transmis par Transit Fruits.</p>
     </div>
   );
@@ -51,6 +53,7 @@ function Formulaire() {
 export default function Login() {
   return (
     <main className="login">
+      <Filigrane largeur={560} />
       <Suspense><Formulaire /></Suspense>
     </main>
   );

@@ -106,15 +106,15 @@ export default function Coller({ d, action, allerConsulter }: Ctx & { allerConsu
         </div>
       </div>
       {!navires.length && <p className="msg err">Aucun navire actif : ajoutez-en un dans « Navires et paramètres ».</p>}
-      <div className="tableau haut" style={{ borderColor: '#DDE2DC', borderRadius: 8 }}>
+      <div className="tableau haut" style={{ borderColor: 'var(--line-table)', borderRadius: 8 }}>
         <table className="grille" style={{ minWidth: 1120 }}>
-          <thead><tr><th style={{ width: 36 }} /><th>A · Navire</th><th>B · Descriptif du GTIN</th><th style={{ width: 90 }}>C · Quantité</th><th style={{ width: 130 }}>D · Date</th><th style={{ width: 100 }}>E · Créneau</th><th style={{ width: 70, background: '#EEF0EC' }}>CIP</th><th style={{ width: 170, background: '#EEF0EC' }}>Contrôle</th><th style={{ width: 34 }} /></tr></thead>
+          <thead><tr><th style={{ width: 36 }} /><th>A · Navire</th><th>B · Descriptif du GTIN</th><th style={{ width: 90 }}>C · Quantité</th><th style={{ width: 130 }}>D · Date</th><th style={{ width: 100 }}>E · Créneau</th><th style={{ width: 70, background: 'var(--line-row)' }}>CIP</th><th style={{ width: 170, background: 'var(--line-row)' }}>Contrôle</th><th style={{ width: 34 }} /></tr></thead>
           <tbody>
             {grille.map((l, i) => {
               const r = resultats[i];
               return (
-                <tr key={l.id} style={r.etat === 'err' ? { background: '#FFF8F4' } : undefined}>
-                  <td style={{ textAlign: 'center', color: 'var(--gris)', background: '#FAFBF8', fontSize: 12 }}>{i + 1}</td>
+                <tr key={l.id} style={r.etat === 'err' ? { background: 'var(--danger-tint)' } : undefined}>
+                  <td style={{ textAlign: 'center', color: 'var(--gris)', background: 'var(--th-bg)', fontSize: 12 }}>{i + 1}</td>
                   <td style={{ width: 270 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 2, paddingRight: 4 }}>
                       <select className="cellule" aria-label="Navire" value={l.nav} onChange={(e) => maj(i, 'nav', e.target.value)} onPaste={coller(i, 0)}>
