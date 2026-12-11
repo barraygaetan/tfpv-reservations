@@ -114,7 +114,7 @@ export default function ClientApp({ jeton, nom }: { jeton: string; nom: string }
     charger();
   }
 
-  if (erreur) return <main className="login"><Filigrane /><div className="card"><h1 className="titre">{erreur}</h1></div></main>;
+  if (erreur) return <main className="login"><Filigrane dessin="bananier" /><div className="card"><h1 className="titre">{erreur}</h1></div></main>;
   if (!d) return <main className="login"><p className="muted">Chargement…</p></main>;
 
   const prochain = d.creneaux[0];
@@ -270,7 +270,7 @@ export default function ClientApp({ jeton, nom }: { jeton: string; nom: string }
               <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{plural(ordres.length, 'camion')} · {ordres.reduce((a, o) => a + o.lignes.reduce((b, l) => b + l.quantite, 0), 0)} palettes</span>
             </div>
             {recapMsg && <p className={recapMsg.ok ? 'msg' : 'msg err'}>{recapMsg.texte}</p>}
-            {!groupes.length && <div className="vide"><Filigrane largeur={300} /><p style={{ position: 'relative', margin: 0, fontSize: 14 }}>Aucun camion réservé pour l'instant. Composez votre premier camion dans l'onglet « Ordres de chargement ».</p></div>}
+            {!groupes.length && <div className="vide"><Filigrane dessin="carton-bananes" /><p style={{ position: 'relative', margin: 0, fontSize: 14 }}>Aucun camion réservé pour l'instant. Composez votre premier camion dans l'onglet « Ordres de chargement ».</p></div>}
             {groupes.map(([rg, os]) => {
               const etat = d.etats[os[0].jour];
               const dm = jourMois(os[0].jour);

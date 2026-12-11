@@ -1,16 +1,10 @@
 import type { ReactNode } from 'react';
 
-/** Dessin au trait (conteneur, grue) en filigrane du bandeau de titre. */
-export function Filigrane({ largeur = 440 }: { largeur?: number }) {
-  return (
-    <svg className="filigrane" width={largeur} height={largeur * 210 / 440} viewBox="0 0 440 210" fill="none" stroke="#B5B5AF" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true">
-      <path d="M262 0v22" /><path d="M255 22h14l-3 10h-8z" /><path d="M262 32 176 68M262 32l150-2" /><path d="M262 32 214 66M262 32l96 34" />
-      <path d="M150 74 192 48h236l-42 26z" /><path d="M150 74h236v104H150z" /><path d="M386 74l42-26v104l-42 26z" />
-      <path d="M162 80v92M174 80v92M186 80v92M198 80v92M210 80v92M222 80v92M234 80v92M246 80v92M258 80v92M270 80v92M282 80v92M294 80v92M306 80v92M318 80v92M330 80v92M342 80v92M354 80v92M366 80v92M376 80v92" />
-      <path d="M398 72v92M414 62v92" /><path d="M392 100l30-18M392 134l30-18" />
-      <path d="M150 182h236" /><path d="M60 198h380" strokeDasharray="2 6" />
-    </svg>
-  );
+export type Dessin = 'conteneur' | 'ancre' | 'carton-bananes' | 'bananier' | 'feuille-bananier' | 'feuille-banane' | 'bananes' | 'ananas';
+
+/** Illustration au trait de la Compagnie Fruitière, en filigrane (fichier officiel, opacité 8 à 14 %). */
+export function Filigrane({ dessin = 'conteneur' }: { dessin?: Dessin }) {
+  return <img className="filigrane" src={`/illustrations/${dessin}.svg`} alt="" aria-hidden="true" width={594} height={602} />;
 }
 
 export function Logo({ className }: { className?: string }) {
@@ -31,6 +25,7 @@ export function initiales(nom: string) {
 
 interface Props<T extends string> {
   outil?: string;
+  dessin?: Dessin;
   droite?: ReactNode;
   surtitre: string;
   titre: string;
@@ -41,7 +36,7 @@ interface Props<T extends string> {
 }
 
 /** En-tête blanc au coin signature, puis bandeau de titre gris avec onglets. */
-export default function Entete<T extends string>({ outil = 'Réservations', droite, surtitre, titre, intro, onglets, actif, choisir }: Props<T>) {
+export default function Entete<T extends string>({ outil = 'Réservations', dessin = 'conteneur', droite, surtitre, titre, intro, onglets, actif, choisir }: Props<T>) {
   return (
     <>
       <header className="entete">
@@ -55,7 +50,7 @@ export default function Entete<T extends string>({ outil = 'Réservations', droi
         </div>
       </header>
       <section className="bandeau">
-        <Filigrane />
+        <Filigrane dessin={dessin} />
         <div className="in">
           <span className="eyebrow">{surtitre}</span>
           <h1>{titre}</h1>

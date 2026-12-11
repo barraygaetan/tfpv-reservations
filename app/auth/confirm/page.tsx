@@ -9,7 +9,7 @@ export default async function Confirmer({ searchParams }: { searchParams: Promis
   const { token_hash = '', type = 'email' } = await searchParams;
   return (
     <main className="login">
-      <Filigrane largeur={560} />
+      <Filigrane dessin="bananier" />
       <div className="card" style={{ maxWidth: 440, width: '100%' }}>
         <Logo className="logo" />
         <span className="eyebrow">Transit Fruits · Port-Vendres</span>

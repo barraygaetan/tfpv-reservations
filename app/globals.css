@@ -44,7 +44,8 @@ button:disabled { cursor: not-allowed; }
 .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; }
 
 .bandeau { position: relative; overflow: hidden; margin-top: calc(-1 * var(--radius-signature)); padding-top: var(--radius-signature); background: var(--band); border-bottom: 1px solid var(--band-border); }
-.bandeau .filigrane { position: absolute; right: 24px; top: 44px; width: 340px; height: auto; pointer-events: none; }
+.filigrane { opacity: 0.12; pointer-events: none; user-select: none; }
+.bandeau .filigrane { position: absolute; right: -24px; top: 34px; width: 300px; height: auto; opacity: 0.14; }
 @media (max-width: 1180px) { .bandeau .filigrane { display: none; } }
 .bandeau .in { position: relative; max-width: 1280px; margin: 0 auto; padding: 36px 32px 0; display: flex; flex-direction: column; gap: 6px; }
 .bandeau .intro { margin: 0; max-width: 640px; font-size: 14px; color: var(--muted); }
@@ -182,5 +183,6 @@ td.num, th.num { text-align: right; }
 .login { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 20px; position: relative; overflow: hidden; background: var(--band); }
 .login .card { position: relative; z-index: 1; box-shadow: var(--shadow-header); border: 0; border-radius: 0 0 0 var(--radius-signature); padding: 32px; }
 .login .card .logo { height: 44px; width: auto; align-self: flex-start; margin-bottom: 4px; }
-.login .filigrane { position: absolute; right: -40px; bottom: -10px; pointer-events: none; }
-.vide .filigrane { position: absolute; right: -20px; bottom: -14px; pointer-events: none; }
+.login .filigrane { position: absolute; right: -90px; bottom: -150px; width: 560px; height: auto; opacity: 0.1; }
+@media (max-width: 700px) { .login .filigrane { width: 340px; right: -110px; bottom: -90px; } }
+.vide .filigrane { position: absolute; right: -36px; bottom: -70px; width: 200px; height: auto; opacity: 0.1; }

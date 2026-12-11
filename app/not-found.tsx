@@ -3,7 +3,7 @@ import { Filigrane, Logo } from '@/components/Entete';
 export default function Introuvable() {
   return (
     <main className="login">
-      <Filigrane largeur={560} />
+      <Filigrane dessin="bananier" />
       <div className="card" style={{ maxWidth: 460 }}>
         <Logo className="logo" />
         <h1 className="titre">Lien invalide ou désactivé</h1>

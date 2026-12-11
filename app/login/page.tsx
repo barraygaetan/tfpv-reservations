@@ -53,7 +53,7 @@ function Formulaire() {
 export default function Login() {
   return (
     <main className="login">
-      <Filigrane largeur={560} />
+      <Filigrane dessin="bananier" />
       <Suspense><Formulaire /></Suspense>
     </main>
   );
