@@ -16,9 +16,25 @@ export async function supabaseServeur() {
   });
 }
 
-/** Client d'administration (envoi des invitations). Clé service_role : jamais côté navigateur. */
-export function supabaseAdmin() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false }
+/** Client sans cookies : sert à vérifier un mot de passe sans toucher à la session du navigateur. */
+export function supabaseSansSession() {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
   });
+}
+
+/**
+ * Client d'administration des comptes (création, mot de passe, blocage).
+ * Clé service_role : lue uniquement côté serveur, par les routes app/api/**, jamais envoyée au navigateur.
+ */
+export function supabaseAdmin() {
+  const cle = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!cle) throw new CleManquante();
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, cle, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+}
+
+export class CleManquante extends Error {
+  constructor() { super('SUPABASE_SERVICE_ROLE_KEY manquante'); }
 }

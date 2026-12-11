@@ -48,7 +48,8 @@ export default function AdminApp({ role, nom }: { role: 'admin' | 'tf'; nom: str
         choisir={setOnglet}
         droite={<>
           <span className={`pill ${admin ? 'marque' : 'bleu'}`}>{admin ? 'Admin' : 'Utilisateur TF · lecture seule'}</span>
-          <span className="qui"><span className="avatar" aria-hidden="true">{initiales(nom)}</span>{nom}</span>
+          <a className="qui" href="/compte" title="Mon compte : changer mon mot de passe"><span className="avatar" aria-hidden="true">{initiales(nom)}</span>{nom}</a>
+          <a className="btn gris" href="/compte" style={{ minHeight: 36 }}>Mon compte</a>
           <form action="/logout" method="post"><button className="btn gris" style={{ minHeight: 36 }}>Déconnexion</button></form>
         </>}
       />

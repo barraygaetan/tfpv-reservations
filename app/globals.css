@@ -90,6 +90,9 @@ textarea.fld { padding: 10px 12px; }
 
 /* ---- Boutons (pilules) ---- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--action); background: var(--panel); color: var(--action-text); }
+a.btn, a.qui { text-decoration: none; }
+.mdp-provisoire { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-left: 4px solid var(--brand); background: var(--brand-tint); border-radius: 8px; }
+.mdp-provisoire code { font-size: 18px; font-weight: 700; letter-spacing: 0.04em; background: #fff; padding: 4px 10px; border-radius: 6px; user-select: all; }
 .btn:hover:not(:disabled) { background: var(--brand-tint); }
 .btn.primaire, .btn.jaune { background: var(--action); color: #fff; border-color: var(--action); }
 .btn.primaire:hover:not(:disabled), .btn.jaune:hover:not(:disabled) { background: var(--action-hover); border-color: var(--action-hover); }

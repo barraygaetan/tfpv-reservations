@@ -2,9 +2,14 @@ import { utilisateurCourant } from '@/lib/auth';
 import { entier, isoValide, json, refus } from '@/lib/api';
 import { callJson, one, query } from '@/lib/db';
 import { slugify } from '@/lib/format';
-import { supabaseAdmin } from '@/lib/supabase';
+import { authIdDe, bloquer, creerOuDefinir, definirMotDePasse, supprimerCompteAuth } from '@/lib/comptes';
+import { erreurMotDePasse } from '@/lib/motdepasse';
+import { CleManquante } from '@/lib/supabase';
 
 type Body = Record<string, unknown> & { action?: string };
+
+const uuid = (v: unknown) => (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
+const adminsActifs = async () => (await one<{ n: number }>(`select count(*)::int n from utilisateurs where role = 'admin' and actif`))!.n;
 
 export async function POST(req: Request) {
   const u = await utilisateurCourant();
@@ -12,7 +17,6 @@ export async function POST(req: Request) {
   if (u.role !== 'admin') return refus('Accès en consultation seule.');
   const b = (await req.json().catch(() => ({}))) as Body;
   const acteur = u.email;
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? '';
 
   try {
     switch (b.action) {
@@ -96,51 +100,83 @@ export async function POST(req: Request) {
         await query('delete from calendrier_exceptions where jour = $1', [b.jour]);
         return json({ ok: true });
       }
+      // ------------------------------------------------ comptes Transit Fruits
       case 'ajouter_utilisateur': {
         const nom = String(b.nom ?? '').trim(), email = String(b.email ?? '').trim().toLowerCase(), role = b.role === 'admin' ? 'admin' : 'tf';
+        const mdp = typeof b.motDePasse === 'string' ? b.motDePasse : '';
         if (!nom) return json({ ok: false, message: 'Saisissez le nom.' });
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, message: 'E-mail invalide.' });
+        const errMdp = erreurMotDePasse(mdp);
+        if (errMdp) return json({ ok: false, message: `Mot de passe provisoire : ${errMdp}` });
         if (await one('select 1 from utilisateurs where lower(email) = $1', [email])) return json({ ok: false, message: 'Cet e-mail a déjà un accès.' });
-        await query('insert into utilisateurs (email, nom, role) values ($1, $2, $3)', [email, nom, role]);
-        await query(`select journaliser($1, 'utilisateur_ajoute', $2)`, [acteur, JSON.stringify({ email, role })]);
-        return json({ ok: true, message: `${nom} ajouté en accès ${role === 'admin' ? 'admin' : 'utilisateur TF'} : envoyez-lui l'invitation.` });
+        const compte = await creerOuDefinir(email, nom, mdp);
+        try {
+          await query('insert into utilisateurs (email, nom, role, auth_id, doit_changer_mdp) values ($1, $2, $3, $4, true)', [email, nom, role, compte.id]);
+        } catch (e) {
+          if (compte.nouveau) await supprimerCompteAuth(compte.id).catch(() => undefined);
+          throw e;
+        }
+        await query(`select journaliser($1, 'compte_cree', $2)`, [acteur, JSON.stringify({ email, nom, role })]);
+        return json({ ok: true, message: `Compte de ${nom} créé en accès ${role === 'admin' ? 'admin' : 'utilisateur TF'}.` });
+      }
+      case 'mdp_provisoire': {
+        const cible = await one<{ id: string; email: string; nom: string }>('select id, email, nom from utilisateurs where id = $1', [uuid(b.id)]);
+        if (!cible) return json({ ok: false, message: 'Utilisateur introuvable.' });
+        if (cible.id === u.id) return json({ ok: false, message: 'Pour votre propre mot de passe, utilisez « Mon compte ».' });
+        const mdp = typeof b.motDePasse === 'string' ? b.motDePasse : '';
+        const errMdp = erreurMotDePasse(mdp);
+        if (errMdp) return json({ ok: false, message: `Mot de passe provisoire : ${errMdp}` });
+        const authId = await authIdDe(cible.id);
+        const id = authId ? (await definirMotDePasse(authId, mdp), authId) : (await creerOuDefinir(cible.email, cible.nom, mdp)).id;
+        await query('update utilisateurs set auth_id = $2, doit_changer_mdp = true where id = $1', [cible.id, id]);
+        await query(`select journaliser($1, 'mot_de_passe_reinitialise', $2)`, [acteur, JSON.stringify({ email: cible.email })]);
+        return json({ ok: true, message: `Nouveau mot de passe provisoire pour ${cible.nom} : il devra le changer à sa prochaine connexion.` });
+      }
+      case 'activer_utilisateur': {
+        const actif = b.actif === true;
+        const cible = await one<{ id: string; email: string; nom: string; role: string; actif: boolean }>('select id, email, nom, role, actif from utilisateurs where id = $1', [uuid(b.id)]);
+        if (!cible) return json({ ok: false, message: 'Utilisateur introuvable.' });
+        if (cible.id === u.id) return json({ ok: false, message: 'Vous ne pouvez pas désactiver votre propre compte.' });
+        if (!actif && cible.role === 'admin' && (await adminsActifs()) <= 1) return json({ ok: false, message: 'Il faut garder au moins un admin actif.' });
+        if (cible.actif === actif) return json({ ok: true, message: `${cible.nom} est déjà ${actif ? 'actif' : 'désactivé'}.` });
+        // La base fait foi : dès cette ligne, les sessions en cours du compte sont refusées.
+        await query('update utilisateurs set actif = $2 where id = $1', [cible.id, actif]);
+        await query(`select journaliser($1, $2, $3)`, [acteur, actif ? 'compte_reactive' : 'compte_desactive', JSON.stringify({ email: cible.email })]);
+        try {
+          const authId = await authIdDe(cible.id);
+          if (authId) await bloquer(authId, !actif);
+        } catch (e) {
+          console.error(e);
+          return json({ ok: true, message: `${cible.nom} est ${actif ? 'réactivé' : 'désactivé'} dans l'app, mais Supabase n'a pas pu être mis à jour : recommencez dans un instant.` });
+        }
+        return json({ ok: true, message: actif ? `${cible.nom} peut à nouveau se connecter.` : `${cible.nom} ne peut plus se connecter ; ses sessions en cours sont refusées.` });
       }
       case 'role_utilisateur': {
         const role = b.role === 'admin' ? 'admin' : 'tf';
-        const cible = await one<{ role: string; email: string }>('select role, email from utilisateurs where id = $1', [b.id]);
+        const cible = await one<{ id: string; role: string; email: string; actif: boolean }>('select id, role, email, actif from utilisateurs where id = $1', [uuid(b.id)]);
         if (!cible) return json({ ok: false, message: 'Utilisateur introuvable.' });
-        const admins = await one<{ n: number }>(`select count(*)::int n from utilisateurs where role = 'admin'`);
-        if (cible.role === 'admin' && role !== 'admin' && admins!.n <= 1) return json({ ok: false, message: 'Il faut garder au moins un admin.' });
-        await query('update utilisateurs set role = $2 where id = $1', [b.id, role]);
+        if (cible.id === u.id && role !== 'admin') return json({ ok: false, message: 'Vous ne pouvez pas retirer votre propre accès admin.' });
+        if (cible.role === 'admin' && role !== 'admin' && cible.actif && (await adminsActifs()) <= 1) return json({ ok: false, message: 'Il faut garder au moins un admin actif.' });
+        await query('update utilisateurs set role = $2 where id = $1', [cible.id, role]);
         await query(`select journaliser($1, 'role_modifie', $2)`, [acteur, JSON.stringify({ email: cible.email, role })]);
         return json({ ok: true });
       }
       case 'retirer_utilisateur': {
-        const cible = await one<{ role: string; email: string }>('select role, email from utilisateurs where id = $1', [b.id]);
+        const cible = await one<{ id: string; role: string; email: string; actif: boolean }>('select id, role, email, actif from utilisateurs where id = $1', [uuid(b.id)]);
         if (!cible) return json({ ok: false, message: 'Utilisateur introuvable.' });
-        const admins = await one<{ n: number }>(`select count(*)::int n from utilisateurs where role = 'admin'`);
-        if (cible.role === 'admin' && admins!.n <= 1) return json({ ok: false, message: 'Il faut garder au moins un admin.' });
-        await query('delete from utilisateurs where id = $1', [b.id]);
+        if (cible.id === u.id) return json({ ok: false, message: 'Vous ne pouvez pas retirer votre propre accès.' });
+        if (cible.role === 'admin' && cible.actif && (await adminsActifs()) <= 1) return json({ ok: false, message: 'Il faut garder au moins un admin actif.' });
+        const authId = await authIdDe(cible.id);
+        await query('delete from utilisateurs where id = $1', [cible.id]);
+        if (authId) await supprimerCompteAuth(authId);
         await query(`select journaliser($1, 'utilisateur_retire', $2)`, [acteur, JSON.stringify({ email: cible.email })]);
         return json({ ok: true, message: `${cible.email} n'a plus accès.` });
-      }
-      case 'inviter_utilisateur': {
-        const cible = await one<{ email: string; nom: string }>('select email, nom from utilisateurs where id = $1', [b.id]);
-        if (!cible) return json({ ok: false, message: 'Utilisateur introuvable.' });
-        if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return json({ ok: false, message: 'Envoi d\'e-mails non configuré.' });
-        const sb = supabaseAdmin();
-        const { error } = await sb.auth.admin.inviteUserByEmail(cible.email, { redirectTo: `${site}/auth/confirm` });
-        if (error && !/already been registered/i.test(error.message)) return json({ ok: false, message: `Invitation non envoyée : ${error.message}` });
-        if (error) {
-          const { error: e2 } = await sb.auth.signInWithOtp({ email: cible.email, options: { emailRedirectTo: `${site}/auth/callback`, shouldCreateUser: false } });
-          if (e2) return json({ ok: false, message: `Lien de connexion non envoyé : ${e2.message}` });
-        }
-        return json({ ok: true, message: `Invitation envoyée à ${cible.nom} (${cible.email}).` });
       }
       default:
         return refus('Action inconnue.', 400);
     }
   } catch (e) {
+    if (e instanceof CleManquante) return json({ ok: false, message: 'Gestion des comptes non configurée : ajoutez SUPABASE_SERVICE_ROLE_KEY dans Vercel.' }, 500);
     console.error(e);
     return json({ ok: false, message: 'Erreur serveur : action non enregistrée.' }, 500);
   }

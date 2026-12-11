@@ -16,7 +16,7 @@ export async function GET() {
            order by d.navire_id, d.rang, d.cip`),
     one(`select to_char(heure_cutoff, 'HH24:MI') as cutoff, to_char(maintenant_local(), 'YYYY-MM-DD') as aujourdhui from parametres`),
     admin ? query(`select to_char(jour, 'YYYY-MM-DD') as jour, type from calendrier_exceptions where jour >= current_date - 7 order by jour`) : [],
-    admin ? query('select id, email, nom, role from utilisateurs order by role, nom') : []
+    admin ? query(`select id, email, nom, role, actif, doit_changer_mdp as provisoire, to_char(mdp_modifie_le at time zone 'Europe/Paris', 'DD/MM/YYYY') as mdp_modifie_le from utilisateurs order by actif desc, role, nom`) : []
   ]);
   const etats = await etatsJours(lignes.map((l) => l.jour));
   const calendrier = admin

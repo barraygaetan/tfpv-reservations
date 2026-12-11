@@ -9,7 +9,7 @@ export interface DonneesAdmin {
   dispos: Dispo[];
   params: { cutoff: string; aujourdhui: string };
   exceptions: { jour: string; type: 'ouvert' | 'ferme' }[];
-  utilisateurs: Utilisateur[];
+  utilisateurs: (Utilisateur & { actif: boolean; provisoire: boolean; mdp_modifie_le: string | null })[];
   calendrier: { jour: string; ouvre: boolean; limite: string; verrouille: boolean }[];
   siteUrl: string;
 }
