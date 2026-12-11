@@ -39,7 +39,7 @@ export default function AdminApp({ role, nom }: { role: 'admin' | 'tf'; nom: str
   return (
     <>
       <Entete
-        dessin="ancre"
+        dessin="bananes"
         surtitre="Transit Fruits · Port-Vendres"
         titre={admin ? 'Administration des réservations' : 'Consultation des réservations'}
         intro={admin ? 'Publiez les disponibilités par navire, suivez les ordres de chargement des mûrisseries et gérez les accès.' : 'Consultez les ordres de chargement, les disponibilités et les KPI, et exportez-les en Excel.'}
