@@ -8,6 +8,7 @@ import Murisseries from './Murisseries';
 import Kpi from './Kpi';
 import Acces from './Acces';
 import Navires from './Navires';
+import Entete, { initiales } from '@/components/Entete';
 
 type Onglet = 'ordres' | 'coller' | 'consulter' | 'murisseries' | 'kpi' | 'acces' | 'navires';
 const ONGLETS_ADMIN: [Onglet, string][] = [['ordres', 'Ordres de chargement'], ['coller', 'Coller les dispos'], ['consulter', 'Consulter les dispos'], ['murisseries', 'Mûrisseries'], ['kpi', 'KPI'], ['acces', 'Accès'], ['navires', 'Navires et paramètres']];
@@ -37,24 +38,20 @@ export default function AdminApp({ role, nom }: { role: 'admin' | 'tf'; nom: str
   const onglets = admin ? ONGLETS_ADMIN : ONGLETS_TF;
   return (
     <>
-      <header className="entete sombre">
-        <div className="in">
-          <div className="haut">
-            <div className="col" style={{ gap: 2 }}>
-              <span className="kicker" style={{ color: '#C9D3CD' }}>Transit Fruits Port-Vendres</span>
-              <h1>{admin ? 'Administration des réservations' : 'Consultation des réservations'}</h1>
-            </div>
-            <div className="row" style={{ alignItems: 'center', gap: 10 }}>
-              <span className={`pill ${admin ? 'jaune' : 'bleu'}`}>{admin ? 'Admin' : 'Utilisateur TF · lecture seule'}</span>
-              <span style={{ fontSize: 13, color: '#C9D3CD' }}>{nom}</span>
-              <form action="/logout" method="post"><button className="btn" style={{ minHeight: 32, background: 'transparent', color: '#C9D3CD', borderColor: '#4A5550' }}>Déconnexion</button></form>
-            </div>
-          </div>
-          <div role="tablist" aria-label="Sections" className="onglets">
-            {onglets.map(([o, l]) => <button key={o} role="tab" aria-selected={onglet === o} className="onglet" onClick={() => setOnglet(o)}>{l}</button>)}
-          </div>
-        </div>
-      </header>
+      <Entete
+        dessin="ancre"
+        surtitre="Transit Fruits · Port-Vendres"
+        titre={admin ? 'Administration des réservations' : 'Consultation des réservations'}
+        intro={admin ? 'Publiez les disponibilités par navire, suivez les ordres de chargement des mûrisseries et gérez les accès.' : 'Consultez les ordres de chargement, les disponibilités et les KPI, et exportez-les en Excel.'}
+        onglets={onglets}
+        actif={onglet}
+        choisir={setOnglet}
+        droite={<>
+          <span className={`pill ${admin ? 'marque' : 'bleu'}`}>{admin ? 'Admin' : 'Utilisateur TF · lecture seule'}</span>
+          <span className="qui"><span className="avatar" aria-hidden="true">{initiales(nom)}</span>{nom}</span>
+          <form action="/logout" method="post"><button className="btn gris" style={{ minHeight: 36 }}>Déconnexion</button></form>
+        </>}
+      />
       <main className="page">
         {erreur && <p className="msg err">{erreur}</p>}
         {!d && !erreur && <p className="muted">Chargement…</p>}

@@ -96,7 +96,7 @@ export default function Consulter({ d, admin, action }: Ctx) {
               const k = `${x.navire_id}|${x.cip}`, so = (mad.get(k) ?? 0) - (resa.get(k) ?? 0), r = resa.get(k) ?? 0;
               const ed = edit?.id === x.id;
               return (
-                <tr key={x.id} style={ed ? { background: '#FFFBEA' } : undefined}>
+                <tr key={x.id} style={ed ? { background: 'var(--highlight)' } : undefined}>
                   <td style={{ whiteSpace: 'nowrap' }}>{nomNav(x.navire_id)}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>{ed ? <input className="fld" aria-label="Date" style={{ width: 120 }} value={edit.date} onChange={(e) => setEdit({ ...edit, date: e.target.value })} /> : jourComplet(x.jour)}</td>
                   <td>{ed ? <select className="fld" aria-label="Créneau" value={edit.cren} onChange={(e) => setEdit({ ...edit, cren: e.target.value })}><option value="AM">AM</option><option value="PM">PM</option></select> : x.creneau}</td>

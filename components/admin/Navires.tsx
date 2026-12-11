@@ -104,7 +104,7 @@ export default function Navires({ d, action }: Ctx) {
                   {d.calendrier.map((c) => {
                     const ex = d.exceptions.find((x) => x.jour === c.jour);
                     return (
-                      <tr key={c.jour} style={!c.ouvre ? { color: '#8A938E', background: '#F7F8F5' } : ex ? { background: '#FFFBEA' } : undefined}>
+                      <tr key={c.jour} style={!c.ouvre ? { color: 'var(--muted-min)', background: 'var(--ground)' } : ex ? { background: 'var(--highlight)' } : undefined}>
                         <td style={{ fontWeight: 600 }}>{jourCourt(c.jour)}{ex ? (ex.type === 'ouvert' ? ' · samedi ouvert' : ' · fermé') : ''}</td>
                         <td>{!c.ouvre ? 'Pas de chargement' : `${heureLimite(c.limite)}${c.verrouille ? ' (clos)' : ''}`}</td>
                       </tr>
@@ -118,7 +118,7 @@ export default function Navires({ d, action }: Ctx) {
       </section>
 
       <section className="card danger">
-        <h2 style={{ color: '#7A2E10' }}>Clôturer un navire</h2>
+        <h2 style={{ color: 'var(--danger)' }}>Clôturer un navire</h2>
         <p style={{ margin: 0, fontSize: 14, color: '#5A3A2C' }}>Supprime les dispos du navire et toutes ses lignes de réservation, sur les pages de toutes les mûrisseries. Les autres navires ne sont pas touchés. Action irréversible.</p>
         <div className="row">
           <div className="col" style={{ flex: '1 1 260px' }}>
@@ -134,7 +134,7 @@ export default function Navires({ d, action }: Ctx) {
           </div>
           <button className="btn danger" disabled={!choisi || confirmation.trim() !== choisi.nom} onClick={cloturer}>Clôturer</button>
         </div>
-        {msgClo && <p className={msgClo.ok ? 'msg' : 'msg err'} style={{ color: msgClo.ok ? '#7A2E10' : undefined }}>{msgClo.texte}</p>}
+        {msgClo && <p className={msgClo.ok ? 'msg' : 'msg err'} style={{ color: msgClo.ok ? 'var(--danger)' : undefined }}>{msgClo.texte}</p>}
       </section>
     </>
   );

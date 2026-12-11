@@ -1,3 +1,4 @@
+import { Filigrane, Logo } from '@/components/Entete';
 import { confirmerLien } from '@/app/login/actions';
 
 export const dynamic = 'force-dynamic';
@@ -8,8 +9,10 @@ export default async function Confirmer({ searchParams }: { searchParams: Promis
   const { token_hash = '', type = 'email' } = await searchParams;
   return (
     <main className="login">
-      <div className="card" style={{ maxWidth: 420, width: '100%' }}>
-        <span className="kicker" style={{ color: '#5B6660' }}>Transit Fruits Port-Vendres</span>
+      <Filigrane dessin="bananier" />
+      <div className="card" style={{ maxWidth: 440, width: '100%' }}>
+        <Logo className="logo" />
+        <span className="eyebrow">Transit Fruits · Port-Vendres</span>
         <h1 className="titre">Connexion</h1>
         <p className="muted">Cliquez pour ouvrir votre espace Transit Fruits.</p>
         <form action={confirmerLien} className="col" style={{ gap: 10 }}>

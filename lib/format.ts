@@ -61,3 +61,9 @@ export function codeArticle(designation: string): string {
 export function plural(n: number, s: string, p = s + 's'): string {
   return `${n} ${n > 1 ? p : s}`;
 }
+/** Jour du mois et mois abrégé, pour les médaillons de date : { j: '14', m: 'déc.' } */
+export function jourMois(iso: string): { j: string; m: string } {
+  const d = isoToDate(iso);
+  const m = MOIS[d.getUTCMonth()];
+  return { j: String(d.getUTCDate()), m: m.length > 4 ? `${m.slice(0, m === 'juillet' ? 4 : 3)}.` : m };
+}
